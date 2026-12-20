@@ -69,7 +69,7 @@ const [isModalOpen, setIsModalOpen] = useState(false);
 
 <div className="relative">
   <img
-    src="/images/hero.png"
+    src="/Images/hero.png"
     alt="TaskFlow project management illustration"
     className="w-full h-auto rounded-2xl border border-gray-200 shadow-2xl shadow-blue-900/10"
   />
