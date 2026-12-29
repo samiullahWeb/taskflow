@@ -1,15 +1,71 @@
+"use client";
 
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowRight, Layers } from "lucide-react";
+import { authClient } from "@/lib/auth-client";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 
 export default function SignupPage() {
+  const router = useRouter();
+
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const { data: session, isPending } = authClient.useSession();
+
+useEffect(() => {
+  if (!isPending && session) {
+    router.replace("/dashboard");
+  }
+}, [session, isPending, router]);
+
+  async function handleSignup(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setError("");
+    setLoading(true);
+
+    const formData = new FormData(e.currentTarget);
+
+    const name = String(formData.get("name"));
+    const email = String(formData.get("email"));
+    const password = String(formData.get("password"));
+
+    try {
+      const { error } = await authClient.signUp.email({
+        name,
+        email,
+        password,
+      });
+
+      if (error) {
+        setError(error.message || "Signup failed.");
+        return;
+      }
+
+      router.push("/dashboard");
+    } catch {
+      setError("Something went wrong. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  if (isPending || session) {
+  return (
+    <div className="flex min-h-screen items-center justify-center">
+      <p className="text-sm text-slate-500">
+        Checking your session...
+      </p>
+    </div>
+  );
+}
+
   return (
     <main className="flex min-h-screen items-center justify-center bg-slate-50 px-6 py-12">
       <div className="w-full max-w-md">
-
-        {/* Logo */}
         <div className="mb-8 flex justify-center">
           <Link href="/" className="flex items-center gap-2">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-white">
@@ -21,7 +77,6 @@ export default function SignupPage() {
           </Link>
         </div>
 
-        {/* Signup Card */}
         <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-lg shadow-slate-200/50">
           <div className="mb-7 text-center">
             <h1 className="text-2xl font-bold text-gray-900">
@@ -32,7 +87,7 @@ export default function SignupPage() {
             </p>
           </div>
 
-          <form className="space-y-5">
+          <form onSubmit={handleSignup} className="space-y-5">
             <Input
               label="Full Name"
               id="name"
@@ -60,8 +115,16 @@ export default function SignupPage() {
               required
             />
 
-            <Button type="submit" className="w-full gap-2">
-              Create Account
+            {error && (
+              <p className="text-sm text-red-600">{error}</p>
+            )}
+
+            <Button
+              type="submit"
+              disabled={loading}
+              className="w-full gap-2"
+            >
+              {loading ? "Creating Account..." : "Create Account"}
               <ArrowRight size={18} />
             </Button>
           </form>
