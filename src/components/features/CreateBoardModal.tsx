@@ -4,24 +4,67 @@
 import { useState } from "react";
 import { X, FolderPlus } from "lucide-react";
 
+type Board = {
+  id: string;
+  title: string;
+  createdAt: string;
+};
+
 type CreateBoardModalProps = {
   onClose: () => void;
+  onCreated: (board: Board) => void;
 };
 
 export default function CreateBoardModal({
   onClose,
+  onCreated,
 }: CreateBoardModalProps) {
   const [title, setTitle] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState("");
 
-  const isValid = title.trim().length > 0;
+  const isValid = title.trim().length >= 2;
 
-  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(
+    e: React.FormEvent<HTMLFormElement>
+  ) {
     e.preventDefault();
 
-    if (!isValid) return;
+    if (!isValid || isLoading) return;
 
-    console.log("Board title:", title.trim());
-    onClose();
+    setIsLoading(true);
+    setError("");
+
+    try {
+      const response = await fetch("/api/boards", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          title: title.trim(),
+        }),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          result.error || result.message || "Failed to create board"
+        );
+      }
+
+      onCreated(result.data);
+      onClose();
+    } catch (error) {
+      setError(
+        error instanceof Error
+          ? error.message
+          : "Something went wrong"
+      );
+    } finally {
+      setIsLoading(false);
+    }
   }
 
   return (
@@ -60,6 +103,12 @@ export default function CreateBoardModal({
             className="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
           />
 
+          {error && (
+            <p className="mt-2 text-sm text-red-600">
+              {error}
+            </p>
+          )}
+
           <div className="mt-6 flex justify-end gap-3">
             <button
               type="button"
@@ -71,10 +120,10 @@ export default function CreateBoardModal({
 
             <button
               type="submit"
-              disabled={!isValid}
+              disabled={!isValid || isLoading}
               className="rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              Create Board
+              {isLoading ? "Creating..." : "Create Board"}
             </button>
           </div>
         </form>

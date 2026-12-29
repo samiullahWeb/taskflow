@@ -1,17 +1,50 @@
 
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Plus } from "lucide-react";
 import BoardCard from "./BoardCard";
 import CreateBoardModal from "./CreateBoardModal";
 
+type Board = {
+  id: string;
+  title: string;
+  createdAt: string;
+};
+
 export default function DashboardContent() {
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [boards, setBoards] = useState<Board[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    async function fetchBoards() {
+      try {
+        const response = await fetch("/api/boards");
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(result.message || "Failed to fetch boards");
+        }
+
+        setBoards(result.data);
+      } catch (error) {
+        setError(
+          error instanceof Error
+            ? error.message
+            : "Something went wrong"
+        );
+      } finally {
+        setIsLoading(false);
+      }
+    }
+
+    fetchBoards();
+  }, []);
 
   return (
     <main className="p-4 sm:p-6 lg:p-8">
-      {/* Page Heading */}
       <div className="mb-8">
         <h1 className="text-2xl font-bold text-slate-900">
           My Dashboard
@@ -22,7 +55,6 @@ export default function DashboardContent() {
         </p>
       </div>
 
-      {/* Boards Section */}
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <h2 className="text-lg font-semibold text-slate-800">
           My Boards
@@ -37,36 +69,39 @@ export default function DashboardContent() {
         </button>
       </div>
 
-      {/* Board Cards */}
-      <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-        <BoardCard
-          title="Website Development"
-          description="Manage website development tasks."
-          taskCount={6}
-          createdAt="Today"
-        />
-
-        <BoardCard
-          title="Learning Roadmap"
-          description="Organize your learning goals."
-          taskCount={12}
-          createdAt="Yesterday"
-        />
-
-        <BoardCard
-          title="Personal Projects"
-          description="Manage your personal projects."
-          taskCount={4}
-          createdAt="Dec 25"
-        />
-      </div>
-
-      {/* Create Board Modal */}
-      {isModalOpen && (
-        <CreateBoardModal
-          onClose={() => setIsModalOpen(false)}
-        />
+      {isLoading ? (
+        <p className="text-sm text-slate-500">
+          Loading boards...
+        </p>
+      ) : error ? (
+        <p className="text-sm text-red-600">{error}</p>
+      ) : boards.length === 0 ? (
+        <p className="text-sm text-slate-500">
+          No boards yet. Create your first board!
+        </p>
+      ) : (
+        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+          {boards.map((board) => (
+            <BoardCard
+  key={board.id}
+  id={board.id}
+  title={board.title}
+  description="Manage your projects and tasks."
+  taskCount={0}
+  createdAt={new Date(board.createdAt).toLocaleDateString()}
+/>
+          ))}
+        </div>
       )}
+
+    {isModalOpen && (
+  <CreateBoardModal
+    onClose={() => setIsModalOpen(false)}
+    onCreated={(newBoard) => {
+      setBoards((prevBoards) => [newBoard, ...prevBoards]);
+    }}
+  />
+)}
     </main>
   );
 }

@@ -1,4 +1,5 @@
 
+import Link from "next/link";
 import {
   FolderKanban,
   ArrowUpRight,
@@ -6,6 +7,7 @@ import {
 } from "lucide-react";
 
 type BoardCardProps = {
+  id: string;
   title: string;
   description: string;
   taskCount: number;
@@ -13,13 +15,17 @@ type BoardCardProps = {
 };
 
 export default function BoardCard({
+  id,
   title,
   description,
   taskCount,
   createdAt,
 }: BoardCardProps) {
   return (
-    <div className="group rounded-xl border border-slate-200 bg-white p-5 transition hover:border-blue-300 hover:shadow-md">
+    <Link
+      href={`/board/${id}`}
+      className="group block rounded-xl border border-slate-200 bg-white p-5 transition hover:border-blue-300 hover:shadow-md"
+    >
       <div className="mb-5 flex items-center justify-between">
         <div className="rounded-lg bg-blue-50 p-3 text-blue-600">
           <FolderKanban size={24} />
@@ -49,6 +55,6 @@ export default function BoardCard({
           {createdAt}
         </span>
       </div>
-    </div>
+    </Link>
   );
 }
