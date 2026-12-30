@@ -54,6 +54,7 @@ export default async function BoardPage({
 
  return (
   <BoardClient
+    boardId={board.id}
     boardTitle={board.title}
     initialColumns={board.columns.map((column) => ({
       ...column,

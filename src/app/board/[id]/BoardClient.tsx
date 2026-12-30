@@ -1,7 +1,13 @@
-﻿
+
 "use client";
 
 import { useState } from "react";
+import {
+  DndContext, DragOverlay, KeyboardSensor, MouseSensor, TouchSensor,
+  closestCorners, useSensor, useSensors, type DragEndEvent,
+} from "@dnd-kit/core";
+import { SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } from "@dnd-kit/sortable";
+import { AddColumn, ColumnTitle, DropColumn, SortableTask } from "./DnD";
 
 type Task = {
   id: string;
@@ -20,11 +26,13 @@ type Column = {
 };
 
 type Props = {
+  boardId: string;
   boardTitle: string;
   initialColumns: Column[];
 };
 
 export default function BoardClient({
+  boardId,
   boardTitle,
   initialColumns,
 }: Props) {
@@ -41,6 +49,86 @@ export default function BoardClient({
   const [priority, setPriority] = useState<Task["priority"]>("MEDIUM");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+
+  const [saving, setSaving] = useState(false);
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const [notice, setNotice] = useState("");
+  const sensors = useSensors(
+    useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: 150, tolerance: 8 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+  );
+  const activeTask = columns.flatMap((c) => c.tasks).find((t) => t.id === activeId);
+
+  async function send(url: string, method: string, body?: object) {
+    setNotice("");
+    const response = await fetch(url, {
+      method,
+      headers: { "Content-Type": "application/json" },
+      body: body && JSON.stringify(body),
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.message || "Kuch ghalat hua");
+    return result;
+  }
+
+  const fail = (err: unknown) => setNotice(err instanceof Error ? err.message : "Request failed");
+
+  async function handleDragEnd({ active, over }: DragEndEvent) {
+    setActiveId(null);
+    if (!over || active.id === over.id || saving) return;
+    const find = (id: string) => columns.find((c) => c.id === id || c.tasks.some((t) => t.id === id));
+    const from = find(String(active.id));
+    const to = find(String(over.id));
+    const task = from?.tasks.find((t) => t.id === active.id);
+    if (!from || !to || !task) return;
+
+    const overIndex = to.tasks.findIndex((t) => t.id === over.id);
+    const target = to.tasks.filter((t) => t.id !== task.id);
+    target.splice(overIndex < 0 ? target.length : overIndex, 0, { ...task, columnId: to.id });
+    const next = columns.map((c) =>
+      c.id === to.id ? { ...c, tasks: target }
+      : c.id === from.id ? { ...c, tasks: c.tasks.filter((t) => t.id !== task.id) }
+      : c
+    );
+
+    const previous = columns;
+    setColumns(next); // optimistic: screen pehle badalti hai
+    setSaving(true);
+    try {
+      await send("/api/reorder", "POST", {
+        boardId,
+        columns: next.filter((c) => c.id === to.id || c.id === from.id)
+          .map((c) => ({ id: c.id, taskIds: c.tasks.map((t) => t.id) })),
+      });
+    } catch (err) {
+      setColumns(previous);
+      fail(err);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function addColumn(title: string) {
+    try {
+      const { data } = await send("/api/columns", "POST", { boardId, title });
+      setColumns((current) => [...current, { ...data, tasks: [] }]);
+    } catch (err) { fail(err); }
+  }
+
+  async function renameColumn(id: string, title: string) {
+    try {
+      await send(`/api/columns/${id}`, "PATCH", { title });
+      setColumns((current) => current.map((c) => (c.id === id ? { ...c, title } : c)));
+    } catch (err) { fail(err); }
+  }
+
+  async function deleteColumn(id: string) {
+    try {
+      await send(`/api/columns/${id}`, "DELETE");
+      setColumns((current) => current.filter((c) => c.id !== id));
+    } catch (err) { fail(err); }
+  }
 
   function resetForm() {
     setTitle("");
@@ -261,16 +349,16 @@ export default function BoardClient({
           </p>
         </div>
 
-        <div className="flex gap-5 overflow-x-auto pb-4 md:grid md:grid-cols-3 md:overflow-visible">
+        {notice && <p role="alert" className="mb-3 text-sm text-red-600">{notice}</p>}
+        <DndContext id="board" sensors={sensors} collisionDetection={closestCorners}
+          onDragStart={({ active }) => setActiveId(String(active.id))}
+          onDragCancel={() => setActiveId(null)} onDragEnd={handleDragEnd}>
+        <div className="flex items-start gap-5 overflow-x-auto pb-4">
           {columns.map((column) => (
-            <section
-              key={column.id}
-             className="min-w-[280px] shrink-0 min-h-72 rounded-xl border border-slate-200 bg-white p-4 md:min-w-0 md:shrink"
-            >
+            <DropColumn key={column.id} id={column.id}>
               <div className="mb-4 flex items-center justify-between">
-                <h2 className="font-semibold text-slate-800">
-                  {column.title}
-                </h2>
+                <ColumnTitle id={column.id} title={column.title} empty={column.tasks.length === 0}
+                  onRename={(title) => renameColumn(column.id, title)} onDelete={() => deleteColumn(column.id)} />
 
                 <span className="rounded-full bg-slate-100 px-2 py-1 text-xs text-slate-500">
                   {column.tasks.length}
@@ -284,15 +372,13 @@ export default function BoardClient({
                 + Add Task
               </button>
 
+              <SortableContext items={column.tasks.map((t) => t.id)} strategy={verticalListSortingStrategy}>
               <div className="space-y-3">
                 {column.tasks.length === 0 ? (
                   <p className="text-sm text-slate-400">No tasks yet</p>
                 ) : (
                   column.tasks.map((task) => (
-                    <div
-                      key={task.id}
-                      className="rounded-lg border border-slate-200 p-3"
-                    >
+                    <SortableTask key={task.id} id={task.id}>
                       <h3 className="font-medium text-slate-800">
                         {task.title}
                       </h3>
@@ -357,13 +443,21 @@ export default function BoardClient({
                           ))}
                         </select>
                       </div>
-                    </div>
+                    </SortableTask>
                   ))
                 )}
               </div>
-            </section>
+            </SortableContext>
+            </DropColumn>
           ))}
+          <AddColumn onAdd={addColumn} />
         </div>
+        <DragOverlay>
+          {activeTask && (
+            <div className="rotate-3 rounded-lg border border-blue-400 bg-white p-3 font-medium shadow-xl">{activeTask.title}</div>
+          )}
+        </DragOverlay>
+        </DndContext>
 
         {(showCreate || editingTask) && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
