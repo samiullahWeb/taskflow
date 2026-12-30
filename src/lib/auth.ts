@@ -7,6 +7,15 @@ export const auth = betterAuth({
     provider: "postgresql",
   }),
 
+  user: {
+    deleteUser: {
+      enabled: true,
+      beforeDelete: async (user) => {
+        await prisma.board.deleteMany({ where: { ownerId: user.id } });
+      },
+    },
+  },
+
   emailAndPassword: {
     enabled: true,
   },

@@ -241,7 +241,7 @@ export default function DashboardContent() {
             </h2>
 
             <p className="mt-3 text-sm text-slate-600">
-              Are you sure you want to delete "{selectedBoard.title}"?
+              Are you sure you want to delete &quot;{selectedBoard.title}&quot;?
               Its columns and tasks will also be deleted.
             </p>
 

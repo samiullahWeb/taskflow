@@ -120,7 +120,7 @@ export default function Pricing() {
               {/* Features */}
               <div className="mt-7 border-t border-slate-100 pt-6">
                 <p className="mb-5 text-sm font-semibold text-slate-800">
-                  What's included
+                  What&apos;s included
                 </p>
 
                 <ul className="space-y-4">

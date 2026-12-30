@@ -1,4 +1,5 @@
 
+import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { toNextJsHandler } from "better-auth/next-js";
 import {
@@ -10,7 +11,17 @@ const handlers = toNextJsHandler(auth);
 
 export const GET = handlers.GET;
 
+const settingsSchemas = {
+  "/update-user": z.strictObject({ name: z.string().trim().min(2).max(50) }),
+  "/change-password": z.object({ currentPassword: z.string().min(1), newPassword: z.string().min(8).max(128), revokeOtherSessions: z.boolean().optional() }),
+  "/delete-user": z.strictObject({ password: z.string().min(1) }),
+};
+
 export async function POST(request: Request) {
+  const match = Object.entries(settingsSchemas).find(([path]) => new URL(request.url).pathname.endsWith(path));
+  if (match && !match[1].safeParse(await request.clone().json().catch(() => null)).success) {
+    return Response.json({ message: "Invalid input" }, { status: 400 });
+  }
   const pathname = new URL(request.url).pathname;
 
   if (

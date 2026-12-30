@@ -7,6 +7,8 @@ import {
   closestCorners, useSensor, useSensors, type DragEndEvent,
 } from "@dnd-kit/core";
 import { SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } from "@dnd-kit/sortable";
+import Input from "@/components/ui/Input";
+import Toast from "@/components/ui/Toast";
 import { AddColumn, ColumnTitle, DropColumn, SortableTask } from "./DnD";
 
 type Task = {
@@ -50,6 +52,8 @@ export default function BoardClient({
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
+  const [filterText, setFilterText] = useState("");
+  const [filterPriority, setFilterPriority] = useState("ALL");
   const [saving, setSaving] = useState(false);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
@@ -77,6 +81,7 @@ export default function BoardClient({
   async function handleDragEnd({ active, over }: DragEndEvent) {
     setActiveId(null);
     if (!over || active.id === over.id || saving) return;
+    if (filterText || filterPriority !== "ALL") return setNotice("Drag karne ke liye pehle filter hatayein");
     const find = (id: string) => columns.find((c) => c.id === id || c.tasks.some((t) => t.id === id));
     const from = find(String(active.id));
     const to = find(String(over.id));
@@ -244,6 +249,7 @@ export default function BoardClient({
       );
 
       resetForm();
+      setNotice("Task save ho gaya");
     } catch (err) {
       // Server fail ho to temporary task remove karo.
       if (optimisticTaskId) {
@@ -283,8 +289,9 @@ export default function BoardClient({
           tasks: column.tasks.filter((item) => item.id !== task.id),
         }))
       );
+      setNotice("Task mit gaya");
     } catch (err) {
-      alert(err instanceof Error ? err.message : "Delete failed");
+      setNotice(err instanceof Error ? err.message : "Delete failed");
     }
   }
 
@@ -326,7 +333,7 @@ export default function BoardClient({
         })
       );
     } catch (err) {
-      alert(err instanceof Error ? err.message : "Move failed");
+      setNotice(err instanceof Error ? err.message : "Move failed");
     }
   }
 
@@ -349,7 +356,19 @@ export default function BoardClient({
           </p>
         </div>
 
-        {notice && <p role="alert" className="mb-3 text-sm text-red-600">{notice}</p>}
+        <Toast message={notice} onClose={() => setNotice("")} />
+        <div className="mb-5 flex flex-wrap items-end gap-3">
+          <div className="w-full max-w-xs">
+            <Input id="search" label="Search tasks" placeholder="Task ka naam..." value={filterText} onChange={(e) => setFilterText(e.target.value)} />
+          </div>
+          <select aria-label="Priority filter" value={filterPriority} onChange={(e) => setFilterPriority(e.target.value)}
+            className="rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm">
+            <option value="ALL">All priorities</option>
+            <option value="LOW">Low</option>
+            <option value="MEDIUM">Medium</option>
+            <option value="HIGH">High</option>
+          </select>
+        </div>
         <DndContext id="board" sensors={sensors} collisionDetection={closestCorners}
           onDragStart={({ active }) => setActiveId(String(active.id))}
           onDragCancel={() => setActiveId(null)} onDragEnd={handleDragEnd}>
@@ -377,7 +396,9 @@ export default function BoardClient({
                 {column.tasks.length === 0 ? (
                   <p className="text-sm text-slate-400">No tasks yet</p>
                 ) : (
-                  column.tasks.map((task) => (
+                  column.tasks
+                    .filter((task) => task.title.toLowerCase().includes(filterText.trim().toLowerCase()) && (filterPriority === "ALL" || task.priority === filterPriority))
+                    .map((task) => (
                     <SortableTask key={task.id} id={task.id}>
                       <h3 className="font-medium text-slate-800">
                         {task.title}
@@ -406,7 +427,7 @@ export default function BoardClient({
                           <span className="text-slate-500">
                             Due: {new Date(task.dueDate).toLocaleDateString()}
                           </span>
-                          {new Date(task.dueDate) < new Date(new Date().setHours(0, 0, 0, 0)) && (
+                          {column.title.trim().toLowerCase() !== "done" && new Date(task.dueDate) < new Date(new Date().setHours(0, 0, 0, 0)) && (
                             <span className="rounded-full bg-red-100 px-2 py-1 font-medium text-red-700">
                               Overdue
                             </span>

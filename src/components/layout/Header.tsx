@@ -113,6 +113,9 @@ export default function Header() {
                 Dashboard
               </button>
 
+              <button type="button" onClick={() => router.push("/settings")} className="w-full px-4 py-2 text-left text-sm hover:bg-slate-50">
+                Settings
+              </button>
               <button
                 type="button"
                 onClick={handleLogout}
