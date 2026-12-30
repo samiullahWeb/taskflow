@@ -1,4 +1,4 @@
-
+﻿
 "use client";
 
 import { useState } from "react";
@@ -10,6 +10,7 @@ type Task = {
   priority: "LOW" | "MEDIUM" | "HIGH";
   position: number;
   columnId: string;
+  dueDate: string | null;
 };
 
 type Column = {
@@ -30,6 +31,7 @@ export default function BoardClient({
   const [columns, setColumns] = useState(initialColumns);
   const [editingTask, setEditingTask] = useState<Task | null>(null);
   const [showCreate, setShowCreate] = useState(false);
+  const [dueDate, setDueDate] = useState("");
   const [selectedColumnId, setSelectedColumnId] = useState(
     initialColumns[0]?.id ?? ""
   );
@@ -44,6 +46,7 @@ export default function BoardClient({
     setTitle("");
     setDescription("");
     setPriority("MEDIUM");
+    setDueDate("");
     setEditingTask(null);
     setShowCreate(false);
     setError("");
@@ -59,32 +62,64 @@ export default function BoardClient({
     setTitle(task.title);
     setDescription(task.description ?? "");
     setPriority(task.priority);
+    setDueDate(task.dueDate ? task.dueDate.slice(0, 10) : "");
     setEditingTask(task);
     setShowCreate(false);
     setError("");
   }
 
+  
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+
+    if (loading) return;
+
     setLoading(true);
     setError("");
 
-    try {
-      const isEditing = Boolean(editingTask);
+    const isEditing = Boolean(editingTask);
+    let optimisticTaskId: string | null = null;
 
+    try {
+      // Create task ko server response se pehle UI mein show karo.
+      if (!isEditing) {
+        optimisticTaskId = `temp-${Date.now()}`;
+
+       const optimisticTask: Task = {
+  id: optimisticTaskId,
+  title: title.trim(),
+  description: description.trim() || null,
+  priority,
+  dueDate: dueDate || null,
+  position:
+    columns.find((column) => column.id === selectedColumnId)
+      ?.tasks.length ?? 0,
+  columnId: selectedColumnId,
+};
+
+        setColumns((current) =>
+          current.map((column) =>
+            column.id === selectedColumnId
+              ? {
+                  ...column,
+                  tasks: [...column.tasks, optimisticTask],
+                }
+              : column
+          )
+        );
+      }
       const response = await fetch(
-        isEditing
-          ? `/api/tasks/${editingTask!.id}`
-          : "/api/tasks",
+        isEditing ? `/api/tasks/${editingTask!.id}` : "/api/tasks",
         {
           method: isEditing ? "PATCH" : "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            title,
-            description,
-            priority,
-            ...(!isEditing && { columnId: selectedColumnId }),
-          }),
+        body: JSON.stringify({
+  title,
+  description,
+  priority,
+  dueDate: dueDate || null,
+  ...(!isEditing && { columnId: selectedColumnId }),
+}),
         }
       );
 
@@ -98,8 +133,6 @@ export default function BoardClient({
 
       setColumns((current) =>
         current.map((column) => {
-          if (column.id !== updatedTask.columnId) return column;
-
           if (isEditing) {
             return {
               ...column,
@@ -109,15 +142,33 @@ export default function BoardClient({
             };
           }
 
-          return {
-            ...column,
-            tasks: [...column.tasks, updatedTask],
-          };
+          if (column.id === selectedColumnId) {
+            return {
+              ...column,
+              tasks: column.tasks.map((task) =>
+                task.id === optimisticTaskId ? updatedTask : task
+              ),
+            };
+          }
+
+          return column;
         })
       );
 
       resetForm();
     } catch (err) {
+      // Server fail ho to temporary task remove karo.
+      if (optimisticTaskId) {
+        setColumns((current) =>
+          current.map((column) => ({
+            ...column,
+            tasks: column.tasks.filter(
+              (task) => task.id !== optimisticTaskId
+            ),
+          }))
+        );
+      }
+
       setError(err instanceof Error ? err.message : "Request failed");
     } finally {
       setLoading(false);
@@ -198,7 +249,7 @@ export default function BoardClient({
           href="/dashboard"
           className="text-sm text-blue-600 hover:underline"
         >
-          ← Back to Dashboard
+          â† Back to Dashboard
         </a>
 
         <div className="mb-8 mt-6">
@@ -210,11 +261,11 @@ export default function BoardClient({
           </p>
         </div>
 
-        <div className="grid gap-5 md:grid-cols-3">
+        <div className="flex gap-5 overflow-x-auto pb-4 md:grid md:grid-cols-3 md:overflow-visible">
           {columns.map((column) => (
             <section
               key={column.id}
-              className="min-h-72 rounded-xl border border-slate-200 bg-white p-4"
+             className="min-w-[280px] shrink-0 min-h-72 rounded-xl border border-slate-200 bg-white p-4 md:min-w-0 md:shrink"
             >
               <div className="mb-4 flex items-center justify-between">
                 <h2 className="font-semibold text-slate-800">
@@ -252,10 +303,30 @@ export default function BoardClient({
                         </p>
                       )}
 
-                      <p className="mt-2 text-xs text-slate-500">
-                        Priority: {task.priority}
-                      </p>
+                      <span
+  className={`mt-2 inline-block rounded-full px-3 py-1 text-xs font-medium ${
+    task.priority === "LOW"
+      ? "bg-green-100 text-green-700"
+      : task.priority === "MEDIUM"
+        ? "bg-yellow-100 text-yellow-700"
+        : "bg-red-100 text-red-700"
+  }`}
+>
+  {task.priority}
+</span>
 
+                      {task.dueDate && (
+                        <div className="mt-2 flex items-center gap-2 text-xs">
+                          <span className="text-slate-500">
+                            Due: {new Date(task.dueDate).toLocaleDateString()}
+                          </span>
+                          {new Date(task.dueDate) < new Date(new Date().setHours(0, 0, 0, 0)) && (
+                            <span className="rounded-full bg-red-100 px-2 py-1 font-medium text-red-700">
+                              Overdue
+                            </span>
+                          )}
+                        </div>
+                      )}
                       <div className="mt-3 flex flex-wrap gap-2">
                         <button
                           onClick={() => openEditModal(task)}
@@ -349,6 +420,19 @@ export default function BoardClient({
                 </select>
               </div>
 
+              <div>
+  <label className="mb-1 block text-sm font-medium text-slate-700">
+    Due Date
+  </label>
+
+  <input
+    type="date"
+    value={dueDate}
+    onChange={(e) => setDueDate(e.target.value)}
+    className="w-full rounded-lg border border-slate-300 px-3 py-2"
+  />
+</div>
+
               {error && (
                 <p className="text-sm text-red-600">{error}</p>
               )}
@@ -381,3 +465,7 @@ export default function BoardClient({
     </main>
   );
 }
+
+
+
+

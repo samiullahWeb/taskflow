@@ -52,10 +52,16 @@ export default async function BoardPage({
     notFound();
   }
 
-  return (
-    <BoardClient
-      boardTitle={board.title}
-      initialColumns={board.columns}
-    />
-  );
+ return (
+  <BoardClient
+    boardTitle={board.title}
+    initialColumns={board.columns.map((column) => ({
+      ...column,
+      tasks: column.tasks.map((task) => ({
+        ...task,
+        dueDate: task.dueDate?.toISOString() ?? null,
+      })),
+    }))}
+  />
+);
 }

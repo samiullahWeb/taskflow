@@ -15,6 +15,20 @@ const updateTaskSchema = z.object({
   description: z.string().trim().max(500).nullable().optional(),
   priority: z.enum(["LOW", "MEDIUM", "HIGH"]).optional(),
   columnId: z.string().min(1).optional(),
+  dueDate: z
+    .string()
+    .nullable()
+    .optional()
+    .refine((value) => {
+      if (!value) return true;
+
+      const date = new Date(`${value}T00:00:00.000Z`);
+
+      return (
+        !Number.isNaN(date.getTime()) &&
+        date.toISOString().slice(0, 10) === value
+      );
+    }, "Invalid due date"),
 }).refine(
   (data) => Object.keys(data).length > 0,
   { message: "At least one field is required" }
@@ -42,7 +56,11 @@ export async function PATCH(
 
   if (!validation.success) {
     return NextResponse.json(
-      { success: false, message: "Invalid task data" },
+      {
+        success: false,
+        message: "Invalid task data",
+        errors: validation.error.flatten(),
+      },
       { status: 400 }
     );
   }
@@ -68,7 +86,7 @@ export async function PATCH(
     );
   }
 
-  const { columnId, ...updateData } = validation.data;
+  const { columnId, dueDate, ...updateData } = validation.data;
 
   let position = task.position;
 
@@ -104,6 +122,13 @@ export async function PATCH(
     where: { id },
     data: {
       ...updateData,
+      ...(dueDate !== undefined
+        ? {
+            dueDate: dueDate
+              ? new Date(`${dueDate}T00:00:00.000Z`)
+              : null,
+          }
+        : {}),
       ...(columnId ? { columnId } : {}),
       ...(columnId && columnId !== task.columnId
         ? { position }

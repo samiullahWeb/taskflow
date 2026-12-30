@@ -11,6 +11,20 @@ const taskSchema = z.object({
   description: z.string().trim().max(500).optional(),
   priority: z.enum(["LOW", "MEDIUM", "HIGH"]).default("MEDIUM"),
   columnId: z.string().min(1),
+  dueDate: z
+    .string()
+    .nullable()
+    .optional()
+    .refine((value) => {
+      if (!value) return true;
+
+      const date = new Date(`${value}T00:00:00.000Z`);
+
+      return (
+        !Number.isNaN(date.getTime()) &&
+        date.toISOString().slice(0, 10) === value
+      );
+    }, "Invalid due date"),
 });
 
 // GET: Fetch tasks of a column
@@ -94,7 +108,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const { title, description, priority, columnId } =
+  const { title, description, priority, columnId, dueDate } =
     validation.data;
 
   // Verify column ownership
@@ -134,6 +148,9 @@ export async function POST(request: Request) {
       priority,
       columnId,
       position: lastTask ? lastTask.position + 1 : 0,
+      dueDate: dueDate
+        ? new Date(`${dueDate}T00:00:00.000Z`)
+        : null,
     },
   });
 

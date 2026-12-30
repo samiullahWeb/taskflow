@@ -265,7 +265,7 @@ export default function DashboardContent() {
               </button>
             </div>
           </div>
-        </div>
+        </div> 
       )}
     </main>
   );
