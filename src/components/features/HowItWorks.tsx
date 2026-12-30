@@ -1,3 +1,4 @@
+import Link from "next/link";
 
 import { ArrowRight, UserPlus, ListChecks, CheckCircle2 } from "lucide-react";
 import SectionHeading from "@/components/ui/SectionHeading";
@@ -54,6 +55,7 @@ export default function HowItWorks() {
                 key={step.number}
                 className="group relative rounded-2xl border border-gray-200 bg-white p-8 text-center shadow-sm transition-all duration-300 ease-out hover:-translate-y-2 hover:border-blue-200 hover:shadow-xl hover:shadow-blue-100/50"
               >
+                <Link href="/signup" aria-label={step.title} className="absolute inset-0 z-10" />
                 {/* Step Number */}
                 <span
                   className={`absolute right-6 top-6 rounded-full px-3 py-1 text-xs font-bold ${step.badge}`}

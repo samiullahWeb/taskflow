@@ -23,9 +23,9 @@ const footerGroups = [
   {
     title: "Resources",
     links: [
-      { label: "About Us", href: "#about" },
-      { label: "Contact", href: "#contact" },
-      { label: "Help Center", href: "#help" },
+      { label: "About Us", href: "/about#about" },
+      { label: "Contact", href: "/about#contact" },
+      { label: "Help Center", href: "/about#help" },
     ],
   },
 ];

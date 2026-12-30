@@ -10,9 +10,16 @@ type Board = {
   id: string;
   title: string;
   createdAt: string;
+  taskCount?: number;
 };
 
-export default function DashboardContent() {
+export default function DashboardContent({ heading = "My Dashboard" }: { heading?: string }) {
+  const [search, setSearch] = useState("");
+  useEffect(() => {
+    const listen = (e: Event) => setSearch((e as CustomEvent<string>).detail);
+    window.addEventListener("board-search", listen);
+    return () => window.removeEventListener("board-search", listen);
+  }, []);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [boards, setBoards] = useState<Board[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -131,9 +138,7 @@ export default function DashboardContent() {
   return (
     <main className="p-4 sm:p-6 lg:p-8">
       <div className="mb-8">
-        <h1 className="text-2xl font-bold text-slate-900">
-          My Dashboard
-        </h1>
+        <h1 className="text-2xl font-bold text-slate-900">{heading}</h1>
 
         <p className="mt-2 text-sm text-slate-500">
           Manage your projects and stay organized.
@@ -164,13 +169,13 @@ export default function DashboardContent() {
         </p>
       ) : (
         <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-          {boards.map((board) => (
+          {boards.filter((b) => b.title.toLowerCase().includes(search.trim().toLowerCase())).map((board) => (
             <BoardCard
               key={board.id}
               id={board.id}
               title={board.title}
               description="Manage your projects and tasks."
-              taskCount={0}
+              taskCount={board.taskCount ?? 0}
               createdAt={new Date(board.createdAt).toLocaleDateString()}
               onRename={() => openRenameModal(board)}
               onDelete={() => openDeleteModal(board)}

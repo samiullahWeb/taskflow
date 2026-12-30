@@ -26,12 +26,16 @@ export async function GET() {
     orderBy: {
       updatedAt: "desc",
     },
+    include: { columns: { select: { _count: { select: { tasks: true } } } } },
   });
 
   // 4. Response
   return NextResponse.json({
     success: true,
-    data: boards,
+    data: boards.map(({ columns, ...board }) => ({
+      ...board,
+      taskCount: columns.reduce((sum, c) => sum + c._count.tasks, 0),
+    })),
   });
 }
 

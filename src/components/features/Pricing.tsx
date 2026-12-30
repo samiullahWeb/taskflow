@@ -99,7 +99,7 @@ export default function Pricing() {
               <div className="mt-7">
                 {plan.popular ? (
                   <Button
-                    href="/signup"
+                    href="/upgrade"
                     variant="secondary"
                     className="w-full !border-blue-600 !bg-blue-600 !text-white transition-colors duration-300 hover:!bg-white hover:!text-blue-600"
                   >

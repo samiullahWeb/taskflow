@@ -5,12 +5,12 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   Search,
-  Bell,
   ChevronDown,
   Menu,
   LogOut,
   User,
 } from "lucide-react";
+import NotificationBell from "./NotificationBell";
 import { authClient } from "@/lib/auth-client";
 
 export default function Header() {
@@ -54,19 +54,14 @@ export default function Header() {
         <Search size={20} className="text-slate-400" />
         <input
           type="text"
-          placeholder="Search anything..."
+          placeholder="Search boards..."
+          onChange={(e) => window.dispatchEvent(new CustomEvent("board-search", { detail: e.target.value }))}
           className="w-full bg-transparent text-sm outline-none"
         />
       </div>
 
       <div className="ml-3 flex items-center gap-3 sm:ml-6 sm:gap-6">
-        <button
-          type="button"
-          aria-label="Notifications"
-          className="text-slate-500 hover:text-blue-600"
-        >
-          <Bell size={21} />
-        </button>
+        <NotificationBell />
 
         <div className="relative">
           <button

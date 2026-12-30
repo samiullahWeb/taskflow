@@ -1,3 +1,4 @@
+import Link from "next/link";
 
 import {
   LayoutDashboard,
@@ -51,6 +52,7 @@ export default function Features() {
                 key={feature.number}
                 className="group relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-8 shadow-sm transform-gpu transition-transform duration-500 ease-in-out hover:-translate-y-2 hover:shadow-xl hover:shadow-blue-100/50 hover:border-blue-200"
               >
+                <Link href="/signup" aria-label={feature.title} className="absolute inset-0 z-10" />
                 {/* Top Accent */}
                 <div className="absolute left-0 top-0 h-1 w-0 bg-blue-600 transition-all duration-300 group-hover:w-full" />
 
