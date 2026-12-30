@@ -68,6 +68,23 @@ export async function POST(request: Request) {
     );
   }
 
+  // 4. Free plan: maximum 3 boards
+const boardCount = await prisma.board.count({
+  where: {
+    ownerId: session.user.id,
+  },
+});
+
+if (boardCount >= 3) {
+  return NextResponse.json(
+    {
+      success: false,
+      message: "Free plan allows only 3 boards. Upgrade karein!",
+    },
+    { status: 403 }
+  );
+}
+
   // 4. Board + default columns create
   const board = await prisma.$transaction(async (tx) => {
     return tx.board.create({
