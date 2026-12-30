@@ -1,74 +1,49 @@
-
 # TaskFlow
 
-TaskFlow is a modern project and task management application designed to help users organize their work in one place.
+A task management app where users organise work into boards, columns and tasks, and reorder it with drag and drop.
 
-It provides a clean and simple interface to manage projects, track tasks, and stay productive.
+## Screenshots
+
+![Landing page](docs/screenshots/landing.png)
+![Dashboard](docs/screenshots/dashboard.png)
+![Board](docs/screenshots/board.png)
 
 ## Features
 
-- Modern and responsive landing page
-- User Login and Signup pages
-- Reusable UI components
-- Responsive navigation bar
-- Project and task management interface
-- Interactive demo modal
+- Email and password sign up and login (Better Auth)
+- Create, rename and delete boards (free limit: 3 boards)
+- Default columns (To Do, In Progress, Done), plus add, rename and delete empty columns
+- Create, edit and delete tasks with priority and due date
+- Drag and drop within and between columns, saved in the database
+- Search by title and filter by priority
+- Settings: change name and password, delete account
 
-## Tech Stack
+## Tech stack
 
-- Next.js
-- React
-- TypeScript
-- Tailwind CSS
-- Lucide React
-- React Icons
+Next.js 16, React 19, TypeScript, Tailwind CSS 4, Prisma 7, PostgreSQL (Neon), Better Auth, Zod, dnd-kit
 
-## Getting Started
+## Setup
 
-Follow these steps to run TaskFlow locally.
+1. `npm install`
+2. Copy `.env.example` to `.env` and fill in your own values
+3. `npx prisma migrate deploy`
+4. `npm run dev` and open http://localhost:3000
 
-### 1. Clone the repository
+## Database
 
-```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
+```mermaid
+erDiagram
+  User ||--o{ Board : owns
+  User ||--o{ Session : has
+  User ||--o{ Account : has
+  Board ||--o{ Column : contains
+  Column ||--o{ Task : contains
 ```
 
-### 2. Go to the project folder
+## Challenge: keeping task order after drag and drop
 
-```bash
-cd taskflow
-```
-
-### 3. Install dependencies
-
-```bash
-npm install
-```
-
-### 4. Start the development server
-
-```bash
-npm run dev
-```
-
-Open [http://localhost:3000](http://localhost:3000) in your browser.
-
-## Project Structure
-
-```text
-src/
-├── app/
-├── components/
-│   ├── features/
-│   ├── layout/
-│   └── ui/
-└── lib/
-```
+Each task stores a `position` number. After a drop the screen updates immediately, then the API rewrites positions (0, 1, 2...) of the affected columns in one transaction. The server first checks that the columns belong to the logged-in user and that the task list matches the database. If saving fails, the previous order is restored.
 
 ## Author
 
 Samiullah
-
----
-
-Built with Next.js and Tailwind CSS.
