@@ -21,7 +21,7 @@ export default function NotificationBell() {
       </Button>
       {open && (
         <div className="absolute right-0 z-50 mt-2 max-h-80 w-72 overflow-y-auto rounded-xl border border-slate-200 bg-white p-2 shadow-lg">
-          {items.length === 0 && <p className="p-3 text-sm text-slate-500">Koi notification nahi.</p>}
+          {items.length === 0 && <p className="p-3 text-sm text-slate-500">No notifications.</p>}
           {items.map((item) => (
             <Link key={item.id} href={`/board/${item.column.boardId}`} className="block rounded-lg p-3 text-sm hover:bg-slate-50">
               <p className="font-medium text-slate-800">{item.title}</p>

@@ -40,14 +40,14 @@ export function ColumnTitle({ id, title, empty, onRename, onDelete }: TitleProps
         if (value) onRename(value);
         setEditing(false);
       }}>
-        <Input id={`column-${id}`} name="title" label="Column name (Enter se save)" defaultValue={title}
+        <Input id={`column-${id}`} name="title" label="Column name (press Enter)" defaultValue={title}
           maxLength={50} autoFocus onBlur={() => setEditing(false)} />
       </form>
     );
   }
   return (
     <div className="flex items-center gap-2">
-      <h2 className="cursor-text font-semibold text-slate-800" title="Double click se naam badlein" onDoubleClick={() => setEditing(true)}>
+      <h2 className="cursor-text font-semibold text-slate-800" title="Double-click to rename" onDoubleClick={() => setEditing(true)}>
         {title}
       </h2>
       {empty && <Button variant="secondary" className="px-2 py-1" aria-label={`Delete ${title}`} onClick={onDelete}>×</Button>}

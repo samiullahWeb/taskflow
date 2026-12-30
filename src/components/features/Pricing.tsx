@@ -23,10 +23,10 @@ const plans = [
     period: "Per month",
     popular: true,
     features: [
-      { text: "Everything in Free", included: true },
-      { text: "Unlimited projects", included: true },
-      { text: "Advanced task management", included: true },
-      { text: "Priority support", included: true },
+      { text: "Basic task features", included: true },
+      { text: "Unlimited projects (coming soon)", included: true },
+      { text: "Advanced task management (coming soon)", included: true },
+      { text: "Priority support (coming soon)", included: true },
     ],
   },
 ];
@@ -103,7 +103,7 @@ export default function Pricing() {
                     variant="secondary"
                     className="w-full !border-blue-600 !bg-blue-600 !text-white transition-colors duration-300 hover:!bg-white hover:!text-blue-600"
                   >
-                    Get Started
+                    View Pro
                     <ArrowRight size={17} />
                   </Button>
                 ) : (

@@ -83,7 +83,7 @@ if (boardCount >= 3) {
   return NextResponse.json(
     {
       success: false,
-      message: "Free plan allows only 3 boards. Upgrade karein!",
+      message: "Free plan allows only 3 boards. Please upgrade to create more.",
     },
     { status: 403 }
   );

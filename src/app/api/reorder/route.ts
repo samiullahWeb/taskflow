@@ -27,7 +27,7 @@ export async function POST(request: Request) {
   const existing = found.flatMap((c) => c.tasks.map((t) => t.id)).sort();
   const sent = columns.flatMap((c) => c.taskIds).sort();
   if (JSON.stringify(existing) !== JSON.stringify(sent)) {
-    return Response.json({ message: "Board badal gaya hai, page refresh karein" }, { status: 409 });
+    return Response.json({ message: "The board has changed. Please refresh." }, { status: 409 });
   }
 
   await prisma.$transaction(

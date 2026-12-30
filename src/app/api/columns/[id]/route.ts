@@ -31,6 +31,6 @@ export async function DELETE(_request: Request, { params }: Context) {
   const result = await prisma.column.deleteMany({
     where: { id, board: { ownerId: session.user.id }, tasks: { none: {} } },
   });
-  if (!result.count) return Response.json({ message: "Sirf khali column mita sakte hain" }, { status: 400 });
+  if (!result.count) return Response.json({ message: "Only empty columns can be deleted" }, { status: 400 });
   return Response.json({ success: true });
 }

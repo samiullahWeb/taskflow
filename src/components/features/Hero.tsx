@@ -32,7 +32,7 @@ const [isModalOpen, setIsModalOpen] = useState(false);
           </h1>
 
           <p className="mt-6 max-w-lg text-lg leading-8 text-gray-600">
-            Keep your tasks, projects, and team organized in one simple
+            Keep your tasks, and projects organized in one simple
             workspace. Focus on what matters and get things done.
           </p>
 
@@ -80,21 +80,14 @@ const [isModalOpen, setIsModalOpen] = useState(false);
 <Modal
   isOpen={isModalOpen}
   onClose={() => setIsModalOpen(false)}
-  title="Welcome to TaskFlow"
+  title="How TaskFlow works"
 >
-  <p className="leading-7">
-    TaskFlow helps you organize projects, manage tasks, and
-    keep your work in one simple workspace.
-  </p>
-
-  <div className="mt-5 rounded-xl bg-blue-50 p-4">
-    <p className="font-semibold text-blue-700">
-      Your work, organized.
-    </p>
-    <p className="mt-2 text-sm text-gray-600">
-      Create projects, track progress, and manage your tasks easily.
-    </p>
-  </div>
+  <ol className="space-y-3 text-left text-sm text-slate-600">
+    <li><strong>1. Create a board</strong> for a project, course or client.</li>
+    <li><strong>2. Add tasks</strong> with a priority and due date.</li>
+    <li><strong>3. Drag tasks</strong> from To Do to Done as you work.</li>
+  </ol>
+  <a href="/signup" className="mt-5 inline-block font-semibold text-blue-600 hover:underline">Try it free</a>
 </Modal>
 
 

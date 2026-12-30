@@ -72,7 +72,7 @@ export default function BoardClient({
       body: body && JSON.stringify(body),
     });
     const result = await response.json();
-    if (!response.ok) throw new Error(result.message || "Kuch ghalat hua");
+    if (!response.ok) throw new Error(result.message || "Something went wrong");
     return result;
   }
 
@@ -81,7 +81,7 @@ export default function BoardClient({
   async function handleDragEnd({ active, over }: DragEndEvent) {
     setActiveId(null);
     if (!over || active.id === over.id || saving) return;
-    if (filterText || filterPriority !== "ALL") return setNotice("Drag karne ke liye pehle filter hatayein");
+    if (filterText || filterPriority !== "ALL") return setNotice("Clear the filters to drag tasks");
     const find = (id: string) => columns.find((c) => c.id === id || c.tasks.some((t) => t.id === id));
     const from = find(String(active.id));
     const to = find(String(over.id));
@@ -249,7 +249,7 @@ export default function BoardClient({
       );
 
       resetForm();
-      setNotice("Task save ho gaya");
+      setNotice("Task saved");
     } catch (err) {
       // Server fail ho to temporary task remove karo.
       if (optimisticTaskId) {
@@ -289,7 +289,7 @@ export default function BoardClient({
           tasks: column.tasks.filter((item) => item.id !== task.id),
         }))
       );
-      setNotice("Task mit gaya");
+      setNotice("Task deleted");
     } catch (err) {
       setNotice(err instanceof Error ? err.message : "Delete failed");
     }
@@ -359,7 +359,7 @@ export default function BoardClient({
         <Toast message={notice} onClose={() => setNotice("")} />
         <div className="mb-5 flex flex-wrap items-end gap-3">
           <div className="w-full max-w-xs">
-            <Input id="search" label="Search tasks" placeholder="Task ka naam..." value={filterText} onChange={(e) => setFilterText(e.target.value)} />
+            <Input id="search" label="Search tasks" placeholder="Task title..." value={filterText} onChange={(e) => setFilterText(e.target.value)} />
           </div>
           <select aria-label="Priority filter" value={filterPriority} onChange={(e) => setFilterPriority(e.target.value)}
             className="rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm">

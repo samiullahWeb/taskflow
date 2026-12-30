@@ -2,9 +2,9 @@ import Link from "next/link";
 import Card from "@/components/ui/Card";
 
 const sections = [
-  { id: "about", title: "About Us", text: "TaskFlow boards, columns aur tasks ke zariye kaam ko tarteeb dene ki app hai. Ye ek portfolio project hai." },
-  { id: "contact", title: "Contact", text: "Sawal ya feedback ke liye GitHub repository par issue kholein." },
-  { id: "help", title: "Help Center", text: "1. Account banayein. 2. Dashboard par New Board dabayein. 3. Board mein task add karein. 4. Task ko pakar kar dusre column mein chhorein." },
+  { id: "about", title: "About Us", text: "TaskFlow helps you organise work with boards, columns and tasks. It is a portfolio project." },
+  { id: "contact", title: "Contact", text: "For questions or feedback, open an issue on the GitHub repository." },
+  { id: "help", title: "Help Center", text: "1. Create an account. 2. Click New Board. 3. Add tasks. 4. Drag a task by its handle to another column." },
 ];
 
 export default function AboutPage() {
