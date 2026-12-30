@@ -12,7 +12,10 @@ const handlers = toNextJsHandler(auth);
 export const GET = handlers.GET;
 
 const settingsSchemas = {
-  "/update-user": z.strictObject({ name: z.string().trim().min(2).max(50) }),
+  "/update-user": z.strictObject({
+    name: z.string().trim().min(2).max(50).optional(),
+    image: z.string().max(60000).regex(/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/).nullable().optional(),
+  }),
   "/change-password": z.object({ currentPassword: z.string().min(1), newPassword: z.string().min(8).max(128), revokeOtherSessions: z.boolean().optional() }),
   "/delete-user": z.strictObject({ password: z.string().min(1) }),
 };

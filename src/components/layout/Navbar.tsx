@@ -5,6 +5,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { Menu, X } from "lucide-react";
 import Button from "@/components/ui/Button";
+import AuthButtons from "./AuthButtons";
 import Logo from "@/components/layout/Logo";
 
 
@@ -35,13 +36,7 @@ export default function Navbar() {
         </div>
 
         <div className="hidden items-center gap-3 md:flex">
-          <Button href="/login" variant="secondary">
-            Login
-          </Button>
-
-          <Button href="/signup">
-            Get Started
-          </Button>
+          <AuthButtons />
         </div>
 
         <div className="md:hidden">
@@ -70,20 +65,7 @@ export default function Navbar() {
             ))}
 
             <div className="flex flex-col gap-3 border-t border-gray-100 pt-4">
-              <Button
-                href="/login"
-                variant="secondary"
-                className="w-full"
-              >
-                Login
-              </Button>
-
-              <Button
-                href="/signup"
-                className="w-full"
-              >
-                Get Started
-              </Button>
+              <AuthButtons />
             </div>
           </div>
         </div>

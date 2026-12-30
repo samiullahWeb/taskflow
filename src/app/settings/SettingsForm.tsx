@@ -7,6 +7,7 @@ import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
 import Input from "@/components/ui/Input";
 import Toast from "@/components/ui/Toast";
+import PhotoCard from "./PhotoCard";
 
 type Result = { error: { message?: string } | null };
 
@@ -36,6 +37,7 @@ export default function SettingsForm({ name, email }: { name: string; email: str
       <div className="mx-auto max-w-xl space-y-6">
         <Link href="/dashboard" className="text-sm text-blue-600 hover:underline">Back to Dashboard</Link>
         <h1 className="text-3xl font-bold text-slate-900">Settings</h1>
+        <PhotoCard />
 
         <Card>
           <form className="space-y-4" onSubmit={(e) => run(e, (get) => authClient.updateUser({ name: get("name").trim() }), "Name updated")}>

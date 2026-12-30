@@ -11,6 +11,7 @@ import {
   User,
 } from "lucide-react";
 import NotificationBell from "./NotificationBell";
+import Avatar from "@/components/ui/Avatar";
 import { authClient } from "@/lib/auth-client";
 
 export default function Header() {
@@ -69,9 +70,7 @@ export default function Header() {
             onClick={() => setIsOpen(!isOpen)}
             className="flex items-center gap-2 sm:gap-3"
           >
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-100 font-semibold text-blue-600">
-              {user?.name?.charAt(0).toUpperCase() || "U"}
-            </div>
+            <Avatar name={user?.name} image={user?.image} />
 
             <div className="hidden text-left sm:block">
               <p className="text-sm font-semibold text-slate-800">

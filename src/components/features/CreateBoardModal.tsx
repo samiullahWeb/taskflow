@@ -106,7 +106,7 @@ export default function CreateBoardModal({
           {error && (
             <p className="mt-2 text-sm text-red-600">
               {error}{" "}
-              {error.includes("3 boards") && <a href="/upgrade" className="font-semibold underline">Plan dekhein</a>}
+              {error.includes("3 boards") && <a href="/upgrade" className="font-semibold underline">View plans</a>}
             </p>
           )}
 
