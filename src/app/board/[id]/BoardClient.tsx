@@ -331,7 +331,7 @@ export default function BoardClient({
   }
 
   return (
-    <main className="min-h-screen bg-slate-50 p-4 sm:p-8">
+    <main className="min-h-screen w-full min-w-0 bg-slate-50 p-4 sm:p-8">
       <div className="mx-auto max-w-7xl">
         <a
           href="/dashboard"
@@ -345,7 +345,7 @@ export default function BoardClient({
             {boardTitle}
           </h1>
           <p className="mt-2 text-sm text-slate-500">
-            Manage your tasks and projects.
+            {columns.length} columns · {columns.reduce((sum, c) => sum + c.tasks.length, 0)} tasks
           </p>
         </div>
 
@@ -353,7 +353,7 @@ export default function BoardClient({
         <DndContext id="board" sensors={sensors} collisionDetection={closestCorners}
           onDragStart={({ active }) => setActiveId(String(active.id))}
           onDragCancel={() => setActiveId(null)} onDragEnd={handleDragEnd}>
-        <div className="flex items-start gap-5 overflow-x-auto pb-4">
+        <div className="flex items-stretch gap-5 overflow-x-auto pb-4">
           {columns.map((column) => (
             <DropColumn key={column.id} id={column.id}>
               <div className="mb-4 flex items-center justify-between">
