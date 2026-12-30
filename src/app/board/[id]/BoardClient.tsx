@@ -249,7 +249,7 @@ export default function BoardClient({
           href="/dashboard"
           className="text-sm text-blue-600 hover:underline"
         >
-          â† Back to Dashboard
+          Back to Dashboard
         </a>
 
         <div className="mb-8 mt-6">
@@ -465,6 +465,13 @@ export default function BoardClient({
     </main>
   );
 }
+
+
+
+
+
+
+
 
 
 
